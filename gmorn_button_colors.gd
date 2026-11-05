@@ -10,9 +10,7 @@ extends Resource
 @export var normal_color := Color.WHITE
 ## 焦点がある・指が乗っている・押しているとき。
 @export var focused_color := Color.WHITE
-## 押せないときに上の2色へ掛ける。置き換えにしないのは、押せない釦でも焦点の
-## 有無が見分けられるようにするため（パッドで押せない釦に焦点が来ると、色が
-## 変わらなければ焦点を見失う）。
+## 押せない釦でも焦点を見分けられるよう、色を置き換えず差分を掛ける。
 @export var disabled_tint := Color(0.65, 0.65, 0.65, 1.0)
 
 func color_for(highlighted: bool, pressed: bool, is_disabled: bool) -> Color:

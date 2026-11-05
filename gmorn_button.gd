@@ -4,8 +4,7 @@ extends BaseButton
 ## 釦の土台。4つの状態（通常・指乗せ/焦点・押下・押せない）を `modulate` で表し、
 ## 色は色の組（`colors`、無ければ作品の既定）から、決定音は組（group）から取る。
 
-## `preload` で指さない。gmorn_beat を取っていない状態で解析に失敗し、この台本ごと
-## 読めなくなる（釦が全部壊れる）。実行時に読み、無ければ拍動しないだけにする。
+## gmorn_beat 未導入でも釦を読み込めるよう、`preload` せず実行時に読む。
 const BEAT_SCALE_PATH := "res://addons/gmorn_beat/gmorn_beat_scale.gd"
 
 const SETTINGS := preload("gmorn_button_settings.gd")
@@ -24,9 +23,7 @@ const COLORS := preload("gmorn_button_colors.gd")
 static var _beat_scale: GDScript
 static var _settings: RefCounted
 
-## 焦点でも色を変えるか。作品側が入力手段で切り替える（手元機・鍵盤なら要るが、
-## 起動時に焦点を置く作りだとマウス操作では誰も触っていない釦に色が付く）。
-## 指乗せの色はこの切り替えと無関係に出る。
+## 焦点の色は作品側が入力手段で切り替える。指乗せの色には影響しない。
 static var focus_tint_enabled := true
 static var _allow_focus_sound := false
 
