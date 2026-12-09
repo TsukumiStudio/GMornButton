@@ -116,5 +116,29 @@ func _run() -> void:
 	print("色=通常%s 指乗せ%s 押下%s" % [
 		config.normal_color, config.highlighted_color, config.pressed_color])
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(DEFAULT_COLORS_PATH))
+	if not await _verify_hold():
+		push_error("Hold completion, cancellation, or repeated begin failed")
+		quit(1)
+		return
 	print("GMORN BUTTON VERIFY: PASS")
 	quit(0)
+
+
+func _verify_hold() -> bool:
+	var hold = preload("res://addons/gmorn_button/gmorn_hold_press.gd").new(10.0)
+	var completions := [0]
+	hold.held.connect(func() -> void: completions[0] += 1)
+	hold.begin(self)
+	var timer: SceneTreeTimer = hold._timer
+	hold.begin(self)
+	if hold._timer != timer or not hold.is_holding():
+		return false
+	hold.cancel()
+	hold.duration = 10.0
+	hold.begin(self)
+	timer.timeout.emit()
+	hold._timer.time_left = 5.0
+	if not hold.is_holding() or completions[0] != 0 or hold.progress() <= 0.0:
+		return false
+	hold._timer.timeout.emit()
+	return completions[0] == 1 and not hold.is_holding() and hold.progress() == 0.0

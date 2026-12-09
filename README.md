@@ -128,3 +128,11 @@ groups = ["morn_ui_submit_audio"]
 ## ライセンス
 
 Unlicense（パブリックドメイン）。
+
+
+## 長押し
+
+`gmorn_hold_press.gd` を preload して、秒数を渡して生成する。押し始めに
+`begin(get_tree())`、途中で離したときや操作を無効にしたときは `cancel()`。
+押したまま指定時間に達すると `held` が一度だけ届く。`progress()` は 0〜1。
+押している途中の `begin()` は計時をやり直さない。
