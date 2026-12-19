@@ -12,6 +12,15 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	var repeat := preload("res://addons/gmorn_button/gmorn_action_repeat.gd").new(&"ui_down", 0.25, 0.1)
+	assert(repeat.advance(true, true, 0))
+	assert(not repeat.advance(false, true, 0.25))
+	assert(not repeat.advance(false, true, 0.01))
+	assert(not repeat.advance(false, true, 0.1))
+	assert(repeat.advance(false, true, 0.01))
+	repeat.reset()
+	assert(not repeat.advance(false, true, 0.15))
+	assert(not repeat.advance(false, false, 1))
 	var script: GDScript = load(BUTTON_PATH)
 	var colors_script: GDScript = load(COLORS_PATH)
 
