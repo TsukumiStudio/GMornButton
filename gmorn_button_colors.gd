@@ -12,6 +12,11 @@ extends Resource
 @export var focused_color := Color.WHITE
 ## 押せない釦でも焦点を見分けられるよう、色を置き換えず差分を掛ける。
 @export var disabled_tint := Color(0.65, 0.65, 0.65, 1.0)
+## 焦点の色を、背景と中身（文字・アイコン）で塗り分ける。背景を持つ釦にだけ効き、
+## 持たない釦と切ったときは `focused_color` を全体へ掛ける。
+@export var split_focus := false
+@export var focused_background_color := Color.WHITE
+@export var focused_content_color := Color.WHITE
 
 func color_for(highlighted: bool, pressed: bool, is_disabled: bool) -> Color:
 	var color := focused_color if highlighted or pressed else normal_color

@@ -119,6 +119,8 @@ func _run() -> void:
 	ProjectSettings.set_setting("gmorn_button/default_colors", "")
 	script.reload_settings()
 
+	_verify_split(script, colors_script)
+
 	# 拍動は既定で無効。
 	assert(not button.beat_scale_enabled, "既定で拍動が有効になっている")
 
@@ -132,6 +134,63 @@ func _run() -> void:
 	print("GMORN BUTTON VERIFY: PASS")
 	quit(0)
 
+
+## 背景と中身を塗り分ける組。外したら元の色へ戻る。
+func _verify_split(script: GDScript, colors_script: GDScript) -> void:
+	var preset: Resource = colors_script.new()
+	preset.focused_color = Color(1.0, 0.6, 0.9)
+	preset.split_focus = true
+	preset.focused_background_color = Color(1.0, 0.2, 0.8)
+	var button: BaseButton = script.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color.WHITE
+	button.background_style = style
+	button.colors = preset
+	button.self_modulate = Color.GREEN
+	var ink := Color(0.1, 0.05, 0.1)
+	var dark := Label.new()
+	dark.add_theme_color_override("font_color", ink)
+	var light := Label.new()
+	light.add_theme_color_override("font_color", Color.YELLOW)
+	var icon := TextureRect.new()
+	icon.modulate = Color(0.0, 0.0, 0.0, 0.7)
+	var picture := TextureRect.new()
+	var black := TextureRect.new()
+	black.set_meta(script.SILHOUETTE_META, true)
+	for child: Control in [dark, light, icon, picture, black]:
+		button.add_child(child)
+	root.add_child(button)
+	button._set_hovered(true)
+	assert(button.accented and button.modulate == Color.WHITE, "塗り分ける釦の全体に色が掛かった: %s" % button.modulate)
+	assert(button._accent_style.bg_color == preset.focused_background_color and style.bg_color == Color.WHITE,
+		"背景に焦点の色が付かない、または共有の背景を書き換えた")
+	assert(dark.get_theme_color("font_color") == Color.WHITE and icon.modulate == Color.WHITE and black.material != null,
+		"暗い文字かアイコンが中身の色にならない")
+	assert(light.get_theme_color("font_color") == Color.YELLOW and picture.modulate == Color.WHITE and picture.material == null,
+		"色付きの中身まで塗った")
+	assert(button.self_modulate == Color.GREEN, "作品が使う self_modulate を書き換えた")
+	button.disabled = true
+	button._update_tint(false)
+	assert(button.accented and button.modulate == preset.disabled_tint, "押せない釦で焦点か減光が消える")
+	button.disabled = false
+	button._set_hovered(false)
+	assert(not button.accented and dark.get_theme_color("font_color") == ink and icon.modulate == Color(0.0, 0.0, 0.0, 0.7)
+		and black.material == null, "指を外しても中身の色が戻らない")
+	# 塗っている間に作品が変えた色は残す。
+	button._set_hovered(true)
+	dark.add_theme_color_override("font_color", Color.RED)
+	button._set_hovered(false)
+	assert(dark.get_theme_color("font_color") == Color.RED, "作品が変えた色を古い色で上書きした")
+	# 背景の無い釦と、塗り分けを切った組は全体へ掛ける。
+	button.background_style = null
+	button._set_hovered(true)
+	assert(not button.accented and button.modulate == preset.focused_color, "背景の無い釦で焦点の色が出ない")
+	button._set_hovered(false)
+	button.background_style = style
+	preset.split_focus = false
+	button._set_hovered(true)
+	assert(not button.accented and button.modulate == preset.focused_color, "塗り分けを切っても全体の色へ戻らない")
+	button.free()
 
 func _verify_hold() -> bool:
 	var hold = preload("res://addons/gmorn_button/gmorn_hold_press.gd").new(10.0)

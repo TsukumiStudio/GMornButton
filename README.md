@@ -57,6 +57,11 @@ script = ExtResource("1_script")
 | `normal_color` | 焦点が無く、押せる | 白 |
 | `focused_color` | 焦点がある・指が乗っている・押している | 白 |
 | `disabled_tint` | 押せないときに上の2色へ掛ける差分 | `Color(0.65, 0.65, 0.65)` |
+| `split_focus` | 焦点の色を背景と中身で塗り分けるか | `false` |
+| `focused_background_color` | 塗り分けるときの背景 | 白 |
+| `focused_content_color` | 塗り分けるときの文字・アイコン | 白 |
+
+`focused_color` は文字にも掛かるので、濃い色にすると文字が読みにくい。`split_focus` を入れると、背景は濃い色、文字は白のように分けられる。塗るのは暗い色の `Label` と、暗く塗った `TextureRect` だけで、色付きの絵や白い文字はそのまま残す。絵そのものが黒いアイコンには `metadata/gmorn_button_silhouette = true` を付ける。`background_style` の無い釦と、釦に独自の材質が付いているものは塗り分けず、`focused_color` を全体へ掛ける。塗り分けている最中かは `accented` で読める。
 
 押せないときは色を置き換えず、差分を掛ける。押せない釦にもパッドの焦点は来るので、置き換えると焦点の有無が見えなくなる。押下を別の色にする項目は持たない。組を作るたびに埋める欄が増えるわりに、焦点と押下で色を分けたい釦がまだ無い。
 
