@@ -137,7 +137,7 @@ Unlicense（パブリックドメイン）。
 
 ### 操作の長押し
 
-焦点を使わない項目には `preload("gmorn_action_repeat.gd").new(action, delay, interval)` を操作ごとに用意し、毎コマ `tick(delta)` を呼ぶ。押した瞬間に1回。待ち時間を超えたコマから数え、間隔を超えるたびに1回返す。開き直すときは `reset()`。
+押し続けで繰り返す `gmorn_action_repeat.gd` は 0.2.0 で GMornInput へ移した。使っている作品は、パスの `addons/gmorn_button/` を `addons/gmorn_input/` に変える。
 
 ## 長押し
 
